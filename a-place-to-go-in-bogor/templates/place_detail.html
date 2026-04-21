@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(27, 94, 32, 0.85), rgba(27, 94, 32, 0.9)),
+                url('/static/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* HEADER */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #FFD54F;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 30px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background: rgba(255, 213, 79, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        .place-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #FFD54F;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .place-category {
+            display: inline-block;
+            background: rgba(255, 213, 79, 0.2);
+            color: #FFD54F;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        /* SHARE BUTTONS */
+        .share-section {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .share-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .share-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .share-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .share-whatsapp:hover {
+            background: #20ba5a;
+            transform: scale(1.05);
+        }
+
+        .share-tiktok {
+            background: #000000;
+            color: white;
+        }
+
+        .share-tiktok:hover {
+            background: #FF0050;
+            transform: scale(1.05);
+        }
+
+        .share-copy {
+            background: #FFD54F;
+            color: #1B5E20;
+        }
+
+        .share-copy:hover {
+            background: #FFC107;
+            transform: scale(1.05);
+        }
+        
+        /* MAIN CONTENT */
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .place-title {
+                font-size: 2rem;
+            }
+
+            .share-section {
+                flex-wrap: wrap;
+            }
+        }
+        
+        /* IMAGE SECTION WITH LIGHTBOX */
+        .image-section {
+            position: relative;
+        }
+        
+        .place-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .place-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+
+        /* LIGHTBOX */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(255, 213, 79, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.5);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .lightbox-close:hover {
+            background: #FFD54F;
+            color: #1B5E20;
+            transform: rotate(90deg);
+        }
+        
+        /* DETAILS SECTION */
+        .details-section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #FFD54F;
+            border-bottom: 2px solid rgba(255, 213, 79, 0.3);
+            padding-bottom: 10px;
+        }
+        
+        .detail-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .detail-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #C8E6C9;
+        }
+        
+        .detail-icon {
+            color: #FFD54F;
+            font-size: 1.2rem;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            padding-left: 30px;
+        }
+        
+        .description-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+        
+        /* ACTION BUTTONS */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #FFD54F;
+            color: #1B5E20;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            background: #FFC107;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 193, 7, 0.3);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #FFD54F;
+            border: 2px solid #FFD54F;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 213, 79, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* BACK TO TOP BUTTON */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #FFD54F;
+            color: #1B5E20;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            display: flex;
+        }
+
+        .back-to-top:hover {
+            background: #FFC107;
+            transform: translateY(-5px);
+        }
+        
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 30px 30px 0 0;
+            margin-top: 60px;
+        }
+        
+        .footer-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #FFD54F;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FFD54F;
+            color: #1B5E20;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: bottom 0.3s ease;
+            z-index: 10000;
+        }
+
+        .toast.show {
+            bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-close">✕</div>
+        <img id="lightboxImage" src="" alt="">
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">Link berhasil disalin! 📋</div>
+
+    <!-- BACK TO TOP -->
+    <div class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <a href="/" class="back-link">← Back to Home</a>
+            
+            <h1 class="place-title">{{ place.name }}</h1>
+            <span class="place-category">{{ place.category }}</span>
+
+            <!-- SHARE BUTTONS -->
+            <div class="share-section">
+                <a href="https://wa.me/?text=Cek tempat keren ini: {{ place.name }} - {{ request.url }}" 
+                   target="_blank" class="share-btn share-whatsapp">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+                        <path d="M 24 3.9980469 C 12.972292 3.9980469 4 12.970339 4 23.998047 C 4 27.273363 4.8627078 30.334853 6.2617188 33.064453 L 4.09375 40.826172 C 3.5887973 42.629575 5.3719261 44.41261 7.1757812 43.908203 L 14.943359 41.740234 C 17.670736 43.136312 20.727751 43.998047 24 43.998047 C 35.027708 43.998047 44 35.025755 44 23.998047 C 44 12.970339 35.027708 3.9980469 24 3.9980469 z M 24 6.9980469 C 33.406292 6.9980469 41 14.591755 41 23.998047 C 41 33.404339 33.406292 40.998047 24 40.998047 C 20.998416 40.998047 18.190601 40.217527 15.744141 38.853516 A 1.50015 1.50015 0 0 0 14.609375 38.71875 L 7.2226562 40.78125 L 9.2851562 33.396484 A 1.50015 1.50015 0 0 0 9.1503906 32.263672 C 7.7836522 29.815586 7 27.004654 7 23.998047 C 7 14.591755 14.593708 6.9980469 24 6.9980469 z M 17.240234 15 C 16.921234 15 16.405797 15.119656 15.966797 15.597656 C 15.528797 16.073656 14.294922 17.228125 14.294922 19.578125 C 14.294922 21.928125 16.005141 24.197578 16.244141 24.517578 C 16.482141 24.834578 19.547344 29.812562 24.402344 31.726562 C 28.436344 33.316562 29.256812 32.999922 30.132812 32.919922 C 31.008813 32.841922 32.959422 31.766391 33.357422 30.650391 C 33.755422 29.534391 33.755672 28.579813 33.638672 28.382812 C 33.519672 28.183812 33.200656 28.063219 32.722656 27.824219 C 32.244656 27.585219 29.898937 26.430750 29.460938 26.271484 C 29.022938 26.112219 28.702109 26.031766 28.412109 26.509766 C 28.122109 26.987766 27.210656 28.062219 26.972656 28.324219 C 26.734656 28.586219 26.455969 28.625359 25.917969 28.318359 C 25.379969 28.011359 23.699094 27.390719 21.746094 25.632812 C 20.232094 24.264813 19.199703 22.589953 18.970703 22.126953 C 18.741703 21.663953 18.954172 21.430891 19.201172 21.212891 C 19.420172 21.012891 19.689047 20.684766 19.998047 20.384766 C 20.307047 20.084766 20.386672 19.865859 20.638672 19.505859 C 20.890672 19.145859 20.764297 18.846672 20.654297 18.638672 C 20.544297 18.430672 19.553969 16.071562 19.167969 15.226562 C 18.792969 14.404563 18.408969 14.567406 18.167969 14.566406 C 17.927969 14.565406 17.558234 15 17.240234 15 z"></path>
+                    </svg>
+                    WhatsApp
+                </a>
+                {% if place.tiktok_url %}
+                <a href="{{ place.tiktok_url }}" 
+                   target="_blank" class="share-btn share-tiktok">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+                        <path d="M 9 4 C 6.2504839 4 4 6.2504839 4 9 L 4 41 C 4 43.749516 6.2504839 46 9 46 L 41 46 C 43.749516 46 46 43.749516 46 41 L 46 9 C 46 6.2504839 43.749516 4 41 4 L 9 4 z M 9 6 L 41 6 C 42.668484 6 44 7.3315161 44 9 L 44 41 C 44 42.668484 42.668484 44 41 44 L 9 44 C 7.3315161 44 6 42.668484 6 41 L 6 9 C 6 7.3315161 7.3315161 6 9 6 z M 26.042969 10 A 1.0001 1.0001 0 0 0 25.042969 10.998047 L 25.042969 31.984375 C 25.042969 34.210968 23.251937 36 21.027344 36 C 18.802750 36 17.011719 34.210968 17.011719 31.984375 C 17.011719 29.759581 18.802750 27.970703 21.027344 27.970703 C 21.645016 27.970703 22.222484 28.121297 22.738281 28.375 A 1.0001 1.0001 0 0 0 23.566406 28.564453 A 1.0001 1.0001 0 0 0 24.044922 27.580078 L 24.044922 22.949219 A 1.0001 1.0001 0 0 0 23.271484 21.978516 C 22.362516 21.822188 21.415797 21.728516 20.445312 21.728516 C 14.816336 21.728516 10.240234 26.303789 10.240234 31.933594 C 10.240234 37.563398 14.816336 42.138672 20.445312 42.138672 C 26.075289 42.138672 30.650391 37.563398 30.650391 31.933594 L 30.650391 21.167969 C 32.617603 22.854090 35.117298 23.927734 37.876953 23.927734 A 1.0001 1.0001 0 1 0 37.876953 21.927734 C 34.910694 21.927734 32.366883 19.835730 31.433594 16.990234 A 1.0001 1.0001 0 0 0 30.470703 16.234375 L 26.042969 16.234375 A 1.0001 1.0001 0 0 0 25.042969 17.234375 L 25.042969 19.445312 A 1.0001 1.0001 0 0 0 26.042969 20.445312 L 28.650391 20.445312 L 28.650391 31.933594 C 28.650391 36.482605 24.994496 40.138672 20.445312 40.138672 C 15.896129 40.138672 12.240234 36.482605 12.240234 31.933594 C 12.240234 27.384582 15.896129 23.728516 20.445312 23.728516 C 20.766371 23.728516 21.084268 23.737109 21.400391 23.753906 L 21.400391 28.072266 C 20.907440 27.902125 20.378876 27.798828 19.826172 27.798828 C 17.496973 27.798828 15.597656 29.698145 15.597656 32.027344 C 15.597656 34.356542 17.496973 36.255859 19.826172 36.255859 C 22.155371 36.255859 24.054688 34.356542 24.054688 32.027344 L 24.054688 10.998047 A 1.0001 1.0001 0 0 0 26.042969 10 z"></path>
+                    </svg>
+                    TikTok
+                </a>
+                {% endif %}
+                <button onclick="copyLink()" class="share-btn share-copy">
+                    📋 Salin Link
+                </button>
+            </div>
+        </header>
+        
+        <!-- MAIN CONTENT -->
+        <div class="content-wrapper">
+            <!-- IMAGE -->
+            <div class="image-section">
+                {% if place.image_filename %}
+                <img src="/static/images/places/{{ place.image_filename }}" 
+                     alt="{{ place.name }}" 
+                     class="place-image"
+                     onclick="openLightbox(this.src)"
+                     onerror="this.src='/static/images/default-place.jpg'">
+                {% else %}
+                <img src="/static/images/default-place.jpg" 
+                     alt="{{ place.name }}" 
+                     class="place-image"
+                     onclick="openLightbox(this.src)">
+                {% endif %}
+                <div class="zoom-hint">🔍 Klik untuk zoom</div>
+            </div>
+            
+            <!-- DETAILS -->
+            <div class="details-section">
+                <h2 class="section-title">Informasi Lengkap</h2>
+                
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <span class="detail-icon">📍</span>
+                        <span>Alamat</span>
+                    </div>
+                    <div class="detail-value">{{ place.address }}</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <span class="detail-icon">⏰</span>
+                        <span>Jam Buka</span>
+                    </div>
+                    <div class="detail-value">{{ place.opening_hours }}</div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <span class="detail-icon">💰</span>
+                        <span>Harga</span>
+                    </div>
+                    <div class="detail-value">{{ place.price_range }}</div>
+                </div>
+                
+                {% if place.contact and place.contact != '-' %}
+                <div class="detail-item">
+                    <div class="detail-label">
+                        <span class="detail-icon">📞</span>
+                        <span>Kontak</span>
+                    </div>
+                    <div class="detail-value">{{ place.contact }}</div>
+                </div>
+                {% endif %}
+                
+                <div class="description-box">
+                    <div class="detail-label" style="margin-bottom: 10px;">
+                        <span class="detail-icon">📝</span>
+                        <span>Deskripsi</span>
+                    </div>
+                    <p>{{ place.description }}</p>
+                </div>
+                
+                <!-- ACTION BUTTONS -->
+                <div class="action-buttons">
+                    {% if place.google_maps_url %}
+                    <a href="{{ place.google_maps_url }}" target="_blank" class="btn btn-primary">
+                        <span>🗺️</span> Buka di Google Maps
+                    </a>
+                    {% endif %}
+                    
+                    <a href="/category/{{ place.category }}" class="btn btn-secondary">
+                        <span>🏷️</span> Lihat Kategori Lainnya
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">2KA14 PROUDLY PRESENT</p>
+        </div>
+    </footer>
+
+    <script>
+        // LIGHTBOX FUNCTIONS
+        function openLightbox(src) {
+            document.getElementById('lightbox').classList.add('active');
+            document.getElementById('lightboxImage').src = src;
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // COPY LINK FUNCTION
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast();
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // BACK TO TOP
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('backToTop');
+            if (window.scrollY > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // CLOSE LIGHTBOX WITH ESC KEY
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>

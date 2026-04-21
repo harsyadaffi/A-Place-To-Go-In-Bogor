@@ -1,0 +1,6 @@
+# A Place To Go In Bogor - Requirements
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-WTF==1.1.1
+WTForms==3.0.1
+python-dotenv==1.0.0

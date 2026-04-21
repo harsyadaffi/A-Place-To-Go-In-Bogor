@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(27, 94, 32, 0.85), rgba(27, 94, 32, 0.9)),
+                url('/static/images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* BACK BUTTON */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #FFD54F;
+            text-decoration: none;
+            font-weight: 600;
+            margin: 30px 0 20px 0;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background: rgba(255, 213, 79, 0.2);
+            transform: translateX(-5px);
+        }
+        
+        /* HEADER */
+        .category-info {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: #FFD54F;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .category-description {
+            color: #C8E6C9;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* SEARCH & FILTER BAR */
+        .filter-bar {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid rgba(255, 213, 79, 0.3);
+            border-radius: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #FFD54F;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        .sort-select {
+            padding: 12px 20px;
+            border: 2px solid rgba(255, 213, 79, 0.3);
+            border-radius: 25px;
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sort-select:focus {
+            outline: none;
+            border-color: #FFD54F;
+        }
+
+        .sort-select option {
+            background: #1B5E20;
+            color: white;
+        }
+        
+        .places-count {
+            text-align: center;
+            color: #FFD54F;
+            font-weight: 600;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            animation: fadeIn 1s ease;
+        }
+        
+        /* PLACES GRID */
+        .places {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        
+        .place {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 213, 79, 0.3);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .place:nth-child(1) { animation-delay: 0.1s; }
+        .place:nth-child(2) { animation-delay: 0.2s; }
+        .place:nth-child(3) { animation-delay: 0.3s; }
+        .place:nth-child(4) { animation-delay: 0.4s; }
+        .place:nth-child(5) { animation-delay: 0.5s; }
+        .place:nth-child(6) { animation-delay: 0.6s; }
+
+        .place::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 213, 79, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .place:hover::before {
+            left: 100%;
+        }
+        
+        .place:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #FFD54F;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+        
+        .place h3 {
+            color: #FFD54F;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        
+        .place p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .place strong {
+            color: #C8E6C9;
+        }
+        
+        .place a {
+            display: inline-block;
+            margin-top: 15px;
+            color: #FFD54F;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 10px 25px;
+            background: rgba(255, 213, 79, 0.1);
+            border-radius: 20px;
+            border: 2px solid #FFD54F;
+            transition: all 0.3s ease;
+        }
+        
+        .place a:hover {
+            background: #FFD54F;
+            color: #1B5E20;
+            transform: translateX(5px);
+        }
+        
+        .no-places {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #FFD54F;
+            padding: 60px 40px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin: 30px 0;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .no-places-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        /* FOOTER */
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            padding: 30px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-top: 3px solid rgba(255, 213, 79, 0.3);
+        }
+        
+        .footer-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #FFD54F;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .places {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-bar {
+                flex-direction: column;
+            }
+
+            .search-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Kembali ke Home</a>
+        
+        <div class="category-info">
+            <div class="category-icon">
+                {% if category_name == 'Ngopi kalcer' %}☕
+                {% elif category_name == 'Kembali ke alam' %}🌳
+                {% elif category_name == 'Kulinerikuy' %}🍽️
+                {% else %}📍{% endif %}
+            </div>
+            <h1>Kategori: {{ category_name }}</h1>
+            <p class="category-description">
+                {% if category_name == 'Ngopi kalcer' %}
+                Warung kopi tradisional dan cafe cozy khas Bogor
+                {% elif category_name == 'Kembali ke alam' %}
+                Destinasi alam Bogor yang memukau
+                {% elif category_name == 'Kulinerikuy' %}
+                Kuliner legendaris Bogor yang wajib dicoba
+                {% else %}
+                Tempat-tempat terbaik di kategori ini
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- SEARCH & FILTER -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Cari nama tempat..." onkeyup="searchPlaces()">
+                <span class="search-icon">🔎</span>
+            </div>
+            <select class="sort-select" id="sortSelect" onchange="sortPlaces()">
+                <option value="">📊 Urutkan</option>
+                <option value="name-asc">Nama (A-Z)</option>
+                <option value="name-desc">Nama (Z-A)</option>
+            </select>
+        </div>
+        
+        <div class="places-count" id="placesCount">
+            📍 {{ places|length }} Tempat di kategori ini
+        </div>
+        
+        <div class="places" id="placesContainer">
+            {% for place in places %}
+            <div class="place" data-name="{{ place.name|lower }}">
+                <h3>{{ place.name }}</h3>
+                <p><strong>📍 Alamat:</strong> {{ place.address }}</p>
+                <p><strong>⏰ Jam Buka:</strong> {{ place.opening_hours }}</p>
+                <p><strong>💰 Harga:</strong> {{ place.price_range }}</p>
+                <a href="/place/{{ place.id }}">Lihat Detail →</a>
+            </div>
+            {% else %}
+            <div class="no-places">
+                <div class="no-places-icon">😕</div>
+                <p>Tidak ada tempat di kategori ini.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p class="footer-text">2KA14 PROUDLY PRESENT</p>
+    </div>
+
+    <script>
+        // SEARCH FUNCTIONALITY
+        function searchPlaces() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            const places = document.querySelectorAll('.place');
+            let visibleCount = 0;
+
+            places.forEach(place => {
+                const name = place.getAttribute('data-name');
+                if (name.includes(searchValue)) {
+                    place.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    place.style.display = 'none';
+                }
+            });
+
+            document.getElementById('placesCount').innerHTML = `📍 ${visibleCount} Tempat ditemukan`;
+        }
+
+        // SORT FUNCTIONALITY
+        function sortPlaces() {
+            const container = document.getElementById('placesContainer');
+            const places = Array.from(container.querySelectorAll('.place'));
+            const sortValue = document.getElementById('sortSelect').value;
+
+            if (!sortValue) return;
+
+            places.sort((a, b) => {
+                const nameA = a.getAttribute('data-name');
+                const nameB = b.getAttribute('data-name');
+
+                if (sortValue === 'name-asc') {
+                    return nameA.localeCompare(nameB);
+                } else if (sortValue === 'name-desc') {
+                    return nameB.localeCompare(nameA);
+                }
+            });
+
+            places.forEach(place => container.appendChild(place));
+        }
+
+        // SMOOTH SCROLL
+        document.addEventListener('DOMContentLoaded', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
